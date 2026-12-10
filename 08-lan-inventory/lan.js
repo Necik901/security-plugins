@@ -138,6 +138,28 @@ async function scanHost(ip, ports, timeout, concurrency) {
   return open.sort((a, b) => a - b);
 }
 
+const HELP = `
+局域网设备盘点 —— 读系统 ARP/邻居表，识别厂商，可选探测常见端口
+
+用法
+  node lan.js [选项]
+
+选项
+  --no-scan            只读邻居表，不探测端口（最快）
+  --ports 22,80,443    自定义要探测的端口，逗号分隔
+  --timeout 400        单端口连接超时毫秒数（默认 400）
+  --json               以 JSON 输出
+  -h, --help           显示本说明
+
+示例
+  node lan.js
+  node lan.js --no-scan
+  node lan.js --ports 80,443 --timeout 300
+
+说明
+  只读本机已有的邻居缓存，不扫网段、不碰公网。看不到从未与本机通信过的设备。
+`;
+
 async function main() {
   const argv = process.argv.slice(2);
   const json = argv.includes('--json');
@@ -146,6 +168,11 @@ async function main() {
   const timeoutIdx = argv.indexOf('--timeout');
   const ports = portsIdx >= 0 ? argv[portsIdx + 1].split(',').map(Number).filter(Boolean) : DEFAULT_PORTS;
   const timeout = timeoutIdx >= 0 ? Number(argv[timeoutIdx + 1]) : 400;
+
+  if (argv.includes('-h') || argv.includes('--help')) {
+    console.log(HELP);
+    return;
+  }
 
   const neighbors = parseNeighbors();
   const locals = localAddresses();

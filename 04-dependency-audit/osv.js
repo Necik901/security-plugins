@@ -188,12 +188,41 @@ function locateInput(arg) {
   return null;
 }
 
+const HELP = `
+依赖漏洞看板 —— 读 lock 文件，查 OSV 漏洞库，按严重性列出漏洞与最小修复版本
+
+用法
+  node osv.js [项目目录 | lock 文件路径] [选项]
+
+选项
+  --json                  以 JSON 输出
+  --min-severity <级别>   只显示该级别及以上: critical | high | moderate | low
+  -h, --help              显示本说明
+
+支持的清单
+  package-lock.json  npm-shrinkwrap.json  yarn.lock  requirements*.txt（只认 == 固定版本）
+
+示例
+  node osv.js
+  node osv.js ./app
+  node osv.js ./app --min-severity high
+  node osv.js package-lock.json --json
+
+退出码
+  0 没有严重/高危   1 存在严重或高危   2 找不到或无法解析清单
+`;
+
 async function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
   const minIdx = args.indexOf('--min-severity');
   const minSeverity = minIdx >= 0 ? args[minIdx + 1] : null;
   const inputArg = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--min-severity');
+
+  if (args.includes('-h') || args.includes('--help')) {
+    console.log(HELP);
+    return;
+  }
 
   const file = locateInput(inputArg);
   if (!file) {

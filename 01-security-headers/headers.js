@@ -241,6 +241,26 @@ function printReport(ctx, results, total) {
   console.log('');
 }
 
+const HELP = `
+网站安全头体检器 —— 抓响应头，十项加权打分，逐条给出修复配置
+
+用法
+  node headers.js <域名或URL> [选项]
+
+选项
+  --json          以 JSON 输出，便于接入流水线
+  --min <分数>    低于该分数时退出码为 1（默认不检查）
+  -h, --help      显示本说明
+
+示例
+  node headers.js example.com
+  node headers.js https://github.com
+  node headers.js example.com --min 80
+
+退出码
+  0 正常   1 低于 --min 阈值   2 参数错误或连接失败
+`;
+
 async function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
@@ -248,8 +268,13 @@ async function main() {
   const min = minIndex >= 0 ? Number(args[minIndex + 1]) : null;
   const target = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--min');
 
+  if (args.includes('-h') || args.includes('--help')) {
+    console.log(HELP);
+    return;
+  }
+
   if (!target) {
-    console.log('用法: node headers.js <https://example.com> [--json] [--min 80]');
+    console.log(HELP);
     process.exit(2);
   }
   const url = /^https?:\/\//i.test(target) ? target : 'https://' + target;

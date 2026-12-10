@@ -138,9 +138,33 @@ async function checkPwned(password) {
   return { prefix, count: 0 };
 }
 
+const HELP = `
+密码泄露自查 —— 本地算 SHA-1，只把前 5 位发给 HIBP，明文不出本机
+
+用法
+  node pwned.js                交互输入（不回显）
+  echo "MyPass123" | node pwned.js
+  node pwned.js --stdin
+
+选项
+  --stdin     从标准输入读取密码（取第一行）
+  -h, --help  显示本说明
+
+说明
+  需要在本地终端里交互运行，或用管道喂入。密码不会被打印，也不会写进任何文件。
+
+退出码
+  0 查询完成   2 没有读到密码   3 网络查询失败（强度评估仍会打印）
+`;
+
 async function main() {
   const args = process.argv.slice(2);
   const forceStdin = args.includes('--stdin');
+  if (args.includes('-h') || args.includes('--help')) {
+    console.log(HELP);
+    return;
+  }
+
   let password = null;
 
   if (forceStdin || !process.stdin.isTTY) {

@@ -1,40 +1,81 @@
-# 本地密码库
+# 本地密码库 · 使用说明
 
 主密码经 scrypt 派生密钥，整个库用 AES-256-GCM 加密，单文件存储，不联网。
 
-## 用法
+## 需要什么
+
+- Node 18 或更高
+- 一个能在本地终端输入的**主密码**（建议 12 位以上，别跟任何账号重复）
+- 不需要联网、不需要装依赖
+
+## 快速开始
 
 ```bash
-node vault.js init                    # 创建库，设置主密码
-node vault.js add github              # 交互输入账号 / 密码 / 备注
-node vault.js add github --user me --secret "xxx" --note "工作号"
-node vault.js get github
-node vault.js list                    # 只列名称和账号，不显示密码
-node vault.js rm github
-node vault.js passwd                  # 换主密码，全部条目重新加密
+# 1. 建库（会提示设置主密码，输两遍）
+node 07-local-vault/vault.js init
 
-node vault.js --file D:/keys/work.json list   # 指定库文件
+# 2. 加一条（依次提示：账号、密码、备注）
+node 07-local-vault/vault.js add github
+
+# 3. 看一条
+node 07-local-vault/vault.js get github
+
+# 4. 列全部（只显示名称和账号，不显示密码）
+node 07-local-vault/vault.js list
 ```
 
-默认库文件是当前目录下的 `vault.json`，也可以通过环境变量 `SAFE_VAULT` 指定。
+默认库文件是**当前目录**下的 `vault.json`。建议第一次就指定到一个不会被 git 跟踪的位置：
 
-## 加密设计
+```bash
+node 07-local-vault/vault.js init --file D:/keys/work.json
+```
 
-- KDF：scrypt，N = 2¹⁶，r = 8，p = 1，16 字节随机盐
-- 加密：AES-256-GCM，12 字节随机 IV，16 字节认证标签，AAD 绑定版本串
-- 存储：`{ version, kdf, cipher: { iv, tag, ct } }`，全部 base64
-- 完整性：GCM 认证失败即视为密码错误或文件被篡改，不会返回半截明文
+```bash
+node 07-local-vault/vault.js --help   # 命令一览
+```
 
-文件权限设为 `0600`（Windows 上忽略该权限位）。
+## 命令与参数
 
-## 该做什么
+| 命令 | 作用 |
+| --- | --- |
+| `init` | 创建库并设置主密码；已存在则拒绝覆盖 |
+| `add <名称>` | 新增或更新一条，同名视为更新 |
+| `get <名称>` | 查看完整条目（含密码） |
+| `list` | 列出名称、账号、密码长度、更新时间 |
+| `rm <名称>` | 删除一条 |
+| `passwd` | 修改主密码，全部条目用新密钥重新加密 |
 
-- `vault.json` **不要提交到 git**，仓库里已放好 `.gitignore`。
-- 主密码至少 12 位，别跟任何账号的密码重复。
-- 定期把库文件备份到离线介质 —— 主密码丢了就真的打不开，没有后门。
+| 参数 | 作用 |
+| --- | --- |
+| `--file <路径>` | 指定库文件，默认 `./vault.json` |
+| `--user <账号>` | 配合 `add` 跳过账号输入 |
+| `--secret <密码>` | 配合 `add` 跳过密码输入（注意会进 shell 历史） |
+| `--note <备注>` | 配合 `add` 直接写备注 |
+
+自动化场景可以用环境变量 `SAFE_VAULT_PASSWORD` 提供主密码；日常使用不要设它。
+
+## 换机器怎么带走
+
+把 `vault.json` 拷到新机器，装好 Node，`node vault.js --file <路径> list` 即可，主密码照旧。备份就备份这一个文件。
+
+## 排错
+
+| 现象 | 原因与处理 |
+| --- | --- |
+| `库文件不存在: ...` | 路径不对，或还没 `init`；注意默认路径是当前目录 |
+| `已存在库文件` | `init` 不会覆盖；换路径，或确认要重建后手动删掉旧文件 |
+| `主密码错误，或库文件被改动过` | GCM 认证失败：密码错、文件被截断、或用旧密码打开新库 |
+| `主密码不能为空` | 在非交互环境下没给 `SAFE_VAULT_PASSWORD` |
+| 复制出来的 JSON 打不开 | 那是密文，必须有主密码；别手工编辑 |
+
+## 安全提醒
+
+- `vault.json` **不要提交到 git**（仓库 `.gitignore` 已排除），也不要丢进网盘同步目录。
+- 主密码忘了就真的打不开，没有后门、没有找回。把库文件备份到离线介质。
+- 在共享机器上用完记得清 shell 历史，避免 `--secret` 留下的痕迹。
 
 ## 边界
 
 这是教学级实现，不是审计过的产品。真正重要的凭据建议用 Bitwarden / 1Password / KeePassXC。
 
-未实现的安全能力：剪贴板自动清空、自动锁屏、内存加密、二次验证、审计日志。
+未实现：剪贴板自动清空、自动锁屏、内存加密、二次验证、审计日志、多设备同步。

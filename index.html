@@ -76,6 +76,11 @@
     color: var(--accent); text-decoration: none; border: 1px solid var(--accent);
     border-radius: 6px; padding: 3px 8px; flex: none;
   }
+  .doc {
+    display: inline-block; margin-top: 9px; font-size: 12.5px;
+    color: var(--muted); text-decoration: none;
+  }
+  .doc:hover { color: var(--accent); }
   footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
   footer p { margin: 0 0 8px; }
   footer a { color: var(--accent); }
@@ -101,6 +106,7 @@
       <h2>网站安全头体检器</h2>
       <p>抓响应头，按 CSP、HSTS、Cookie 属性等十项打分，逐条给出可以粘贴的修复配置。</p>
       <div class="run"><code>node 01-security-headers/headers.js example.com</code><button data-copy>复制</button></div>
+      <a class="doc" href="01-security-headers/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -108,6 +114,7 @@
       <h2>图片元数据清洗器</h2>
       <p>去掉照片里的 EXIF、GPS 坐标、设备型号，浏览器内重编码，一个字节都不上传。</p>
       <div class="run"><code>02-image-metadata/index.html</code><a href="02-image-metadata/index.html">打开</a></div>
+      <a class="doc" href="02-image-metadata/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -115,6 +122,7 @@
       <h2>敏感信息扫描器</h2>
       <p>扫代码目录和 git 提交历史，找硬编码密钥、私钥、身份证号，值自动打码。</p>
       <div class="run"><code>node 03-secret-scan/scan.js . --git</code><button data-copy>复制</button></div>
+      <a class="doc" href="03-secret-scan/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -122,6 +130,7 @@
       <h2>依赖漏洞看板</h2>
       <p>读 lock 文件，查 OSV 漏洞库，按严重性列出问题包和最小升级版本。</p>
       <div class="run"><code>node 04-dependency-audit/osv.js</code><button data-copy>复制</button></div>
+      <a class="doc" href="04-dependency-audit/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -129,6 +138,7 @@
       <h2>钓鱼域名检测</h2>
       <p>同形字、品牌相似度、可疑顶级域、域名年龄综合打分，判断像不像钓鱼站。</p>
       <div class="run"><code>node 05-phishing-check/phishing.js a.xyz</code><button data-copy>复制</button></div>
+      <a class="doc" href="05-phishing-check/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -136,6 +146,7 @@
       <h2>密码泄露自查</h2>
       <p>本地算 SHA-1，只发前 5 位给 HIBP，明文永不离开本机。</p>
       <div class="run"><code>node 06-password-pwned/pwned.js</code><button data-copy>复制</button></div>
+      <a class="doc" href="06-password-pwned/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -143,6 +154,7 @@
       <h2>本地密码库</h2>
       <p>scrypt 派生 + AES-256-GCM 加密，单文件存储，不联网。</p>
       <div class="run"><code>node 07-local-vault/vault.js init</code><button data-copy>复制</button></div>
+      <a class="doc" href="07-local-vault/README.md" target="_blank">使用说明 →</a>
     </article>
 
     <article class="card">
@@ -150,11 +162,13 @@
       <h2>局域网设备盘点</h2>
       <p>读 ARP 邻居表，识别厂商，探测常见端口，指出 telnet、smb 这类风险服务。</p>
       <div class="run"><code>node 08-lan-inventory/lan.js</code><button data-copy>复制</button></div>
+      <a class="doc" href="08-lan-inventory/README.md" target="_blank">使用说明 →</a>
     </article>
   </div>
 
   <footer>
-    <p>命令行工具都要 Node 18 及以上，在仓库根目录执行。加 <code>--json</code> 可以接入流水线；发现高危项时退出码为 1。</p>
+    <p>命令行工具都要 Node 18 及以上，在仓库根目录执行。每个工具的完整使用说明（准备、步骤、参数、排错）在它目录下的 <code>README.md</code>，或者在终端里加 <code>--help</code> 直接问。</p>
+    <p>加 <code>--json</code> 可以接入流水线；发现高危项时退出码为 1。</p>
     <p>这些工具做的是"看出问题"，不负责"修好问题"。分数和命中都只是线索，结论要自己下。</p>
     <p>仅供对自己的资产、自己的代码做自查。未经许可扫描他人系统是违法的。</p>
   </footer>

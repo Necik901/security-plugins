@@ -219,10 +219,36 @@ async function readStdin() {
   return Buffer.concat(chunks).toString('utf8');
 }
 
+const HELP = `
+钓鱼 / 仿冒域名检测 —— 同形字、品牌相似度、可疑顶级域、域名年龄综合打分
+
+用法
+  node phishing.js <域名或URL> [更多域名...] [选项]
+  echo "a.top b.com" | node phishing.js
+
+选项
+  --json      以 JSON 输出
+  --no-rdap   不查域名注册年龄（纯离线可用）
+  -h, --help  显示本说明
+
+示例
+  node phishing.js github-login.xyz
+  node phishing.js https://g00gle.com/login
+  node phishing.js g00gle.com paypal-secure.top --no-rdap
+
+退出码
+  0 全部低风险   1 存在高危（≥60 分）   2 参数错误
+`;
+
 async function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
   const noRdap = args.includes('--no-rdap');
+  if (args.includes('-h') || args.includes('--help')) {
+    console.log(HELP);
+    return;
+  }
+
   let targets = args.filter((a) => !a.startsWith('--'));
 
   if (targets.length === 0) {

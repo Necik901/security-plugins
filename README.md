@@ -48,6 +48,26 @@ npm run scan
 npm run deps
 ```
 
+## 使用说明在哪
+
+每个工具目录下都有一份 `README.md`，结构统一：
+
+**需要什么 → 快速开始 → 参数表 → 输出怎么读 → 常见用法 → 排错 → 边界**
+
+命令行工具还可以直接在终端里问：
+
+```bash
+node 01-security-headers/headers.js --help
+node 03-secret-scan/scan.js --help
+node 04-dependency-audit/osv.js --help
+node 05-phishing-check/phishing.js --help
+node 06-password-pwned/pwned.js --help
+node 07-local-vault/vault.js --help
+node 08-lan-inventory/lan.js --help
+```
+
+工作台页面（`index.html`）每张卡片下方也有「使用说明 →」直达链接。
+
 ## 共同约定
 
 - **`--json`**：所有命令行工具都支持，便于接进流水线或自己写看板。

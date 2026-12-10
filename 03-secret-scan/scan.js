@@ -230,6 +230,27 @@ function dedupe(findings) {
   return [...best.values()];
 }
 
+const HELP = `
+敏感信息扫描器 —— 扫代码目录与 git 提交历史，找硬编码密钥和敏感信息
+
+用法
+  node scan.js [目录] [选项]
+
+选项
+  --git       追加扫描完整提交历史（目录需是 git 仓库）
+  --json      以 JSON 输出
+  --quiet     不打印报告，只看退出码
+  -h, --help  显示本说明
+
+示例
+  node scan.js .
+  node scan.js . --git
+  node scan.js ~/work/api --json > findings.json
+
+退出码
+  0 没有严重/高危命中   1 存在严重或高危命中   2 路径或参数错误
+`;
+
 function main() {
   const args = process.argv.slice(2);
   const json = args.includes('--json');
@@ -237,6 +258,11 @@ function main() {
   const wantGit = args.includes('--git');
   const dirArg = args.find((a) => !a.startsWith('--'));
   const root = path.resolve(dirArg || '.');
+
+  if (args.includes('-h') || args.includes('--help')) {
+    console.log(HELP);
+    return;
+  }
 
   if (!fs.existsSync(root)) {
     console.error(paint(C.red, `目录不存在: ${root}`));
