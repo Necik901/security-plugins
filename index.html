@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全插件 · 八个本地安全小工具</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --ink: #1a1a19;
+    --muted: #6b6a66;
+    --line: #e2e0da;
+    --accent: #b83a2b;
+    --accent-soft: #f6e6e3;
+    --mono: ui-monospace, "SF Mono", Consolas, "Cascadia Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514;
+      --card: #1e1e1c;
+      --ink: #f0efea;
+      --muted: #a3a19a;
+      --line: #33322e;
+      --accent: #e0705f;
+      --accent-soft: #3a2320;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.65 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 56px 24px 80px; }
+  header .eyebrow {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  h1 { font-size: 36px; line-height: 1.2; margin: 0 0 14px; font-weight: 600; letter-spacing: -0.02em; }
+  .lede { color: var(--muted); margin: 0; max-width: 62ch; font-size: 16px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .meta span {
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px; margin-top: 40px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px 16px; display: flex; flex-direction: column;
+  }
+  .card .no { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 8px; }
+  .card h2 { font-size: 17px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .card p { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; flex: 1; }
+  .run {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+    padding: 8px 10px; font-family: var(--mono); font-size: 12px;
+    overflow: hidden;
+  }
+  .run code { flex: 1; white-space: nowrap; overflow-x: auto; }
+  .run button {
+    font: inherit; font-family: inherit; font-size: 11px; cursor: pointer;
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 6px; padding: 3px 7px; flex: none;
+  }
+  .run button:hover { color: var(--accent); border-color: var(--accent); }
+  .run a {
+    color: var(--accent); text-decoration: none; border: 1px solid var(--accent);
+    border-radius: 6px; padding: 3px 8px; flex: none;
+  }
+  footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer p { margin: 0 0 8px; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">安全插件 · security-plugins</p>
+    <h1>八个本地安全小工具</h1>
+    <p class="lede">每个都能在几秒内给出一个具体结论，不需要注册、不需要 API key、不上传你的数据。除了两个主动查询公开漏洞库的工具，其余全程离线。</p>
+    <div class="meta">
+      <span>8 个工具</span>
+      <span>0 个 npm 依赖</span>
+      <span>Node 18+</span>
+      <span>MIT</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <article class="card">
+      <div class="no">01</div>
+      <h2>网站安全头体检器</h2>
+      <p>抓响应头，按 CSP、HSTS、Cookie 属性等十项打分，逐条给出可以粘贴的修复配置。</p>
+      <div class="run"><code>node 01-security-headers/headers.js example.com</code><button data-copy>复制</button></div>
+    </article>
+
+    <article class="card">
+      <div class="no">02</div>
+      <h2>图片元数据清洗器</h2>
+      <p>去掉照片里的 EXIF、GPS 坐标、设备型号，浏览器内重编码，一个字节都不上传。</p>
+      <div class="run"><code>02-image-metadata/index.html</code><a href="02-image-metadata/index.html">打开</a></div>
+    </article>
+
+    <article class="card">
+      <div class="no">03</div>
+      <h2>敏感信息扫描器</h2>
+      <p>扫代码目录和 git 提交历史，找硬编码密钥、私钥、身份证号，值自动打码。</p>
+      <div class="run"><code>node 03-secret-scan/scan.js . --git</code><button data-copy>复制</button></div>
+    </article>
+
+    <article class="card">
+      <div class="no">04</div>
+      <h2>依赖漏洞看板</h2>
+      <p>读 lock 文件，查 OSV 漏洞库，按严重性列出问题包和最小升级版本。</p>
+      <div class="run"><code>node 04-dependency-audit/osv.js</code><button data-copy>复制</button></div>
+    </article>
+
+    <article class="card">
+      <div class="no">05</div>
+      <h2>钓鱼域名检测</h2>
+      <p>同形字、品牌相似度、可疑顶级域、域名年龄综合打分，判断像不像钓鱼站。</p>
+      <div class="run"><code>node 05-phishing-check/phishing.js a.xyz</code><button data-copy>复制</button></div>
+    </article>
+
+    <article class="card">
+      <div class="no">06</div>
+      <h2>密码泄露自查</h2>
+      <p>本地算 SHA-1，只发前 5 位给 HIBP，明文永不离开本机。</p>
+      <div class="run"><code>node 06-password-pwned/pwned.js</code><button data-copy>复制</button></div>
+    </article>
+
+    <article class="card">
+      <div class="no">07</div>
+      <h2>本地密码库</h2>
+      <p>scrypt 派生 + AES-256-GCM 加密，单文件存储，不联网。</p>
+      <div class="run"><code>node 07-local-vault/vault.js init</code><button data-copy>复制</button></div>
+    </article>
+
+    <article class="card">
+      <div class="no">08</div>
+      <h2>局域网设备盘点</h2>
+      <p>读 ARP 邻居表，识别厂商，探测常见端口，指出 telnet、smb 这类风险服务。</p>
+      <div class="run"><code>node 08-lan-inventory/lan.js</code><button data-copy>复制</button></div>
+    </article>
+  </div>
+
+  <footer>
+    <p>命令行工具都要 Node 18 及以上，在仓库根目录执行。加 <code>--json</code> 可以接入流水线；发现高危项时退出码为 1。</p>
+    <p>这些工具做的是"看出问题"，不负责"修好问题"。分数和命中都只是线索，结论要自己下。</p>
+    <p>仅供对自己的资产、自己的代码做自查。未经许可扫描他人系统是违法的。</p>
+  </footer>
+</div>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const text = btn.parentElement.querySelector('code').textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '已复制';
+    } catch {
+      btn.textContent = '复制失败';
+    }
+    setTimeout(() => { btn.textContent = '复制'; }, 1400);
+  });
+});
+</script>
+</body>
+</html>

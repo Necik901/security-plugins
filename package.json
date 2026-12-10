@@ -1,0 +1,22 @@
+{
+  "name": "security-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "description": "八个零依赖的本地安全小工具：安全头体检、元数据清洗、密钥扫描、依赖漏洞、钓鱼域名、密码泄露、本地密码库、局域网盘点",
+  "keywords": ["security", "cli", "privacy", "osv", "hibp", "tools"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "workbench": "node serve.js",
+    "headers": "node 01-security-headers/headers.js",
+    "scan": "node 03-secret-scan/scan.js .",
+    "scan:git": "node 03-secret-scan/scan.js . --git",
+    "deps": "node 04-dependency-audit/osv.js",
+    "phishing": "node 05-phishing-check/phishing.js",
+    "pwned": "node 06-password-pwned/pwned.js",
+    "vault": "node 07-local-vault/vault.js",
+    "lan": "node 08-lan-inventory/lan.js"
+  }
+}
