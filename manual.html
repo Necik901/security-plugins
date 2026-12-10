@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用说明书 · 八个本地安全小工具</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --ink: #1a1a19;
+    --muted: #6b6a66;
+    --line: #e2e0da;
+    --accent: #b83a2b;
+    --accent-soft: #f6e6e3;
+    --code-bg: #f2f0eb;
+    --mono: ui-monospace, "SF Mono", Consolas, "Cascadia Mono", monospace;
+    --side: 276px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514;
+      --card: #1e1e1c;
+      --ink: #f0efea;
+      --muted: #a3a19a;
+      --line: #33322e;
+      --accent: #e0705f;
+      --accent-soft: #3a2320;
+      --code-bg: #26251f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.7 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .layout { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0; }
+
+  /* 侧栏 */
+  aside {
+    position: sticky; top: 0; align-self: start;
+    height: 100vh; overflow-y: auto;
+    padding: 30px 20px 40px 26px;
+    border-right: 1px solid var(--line);
+    background: var(--card);
+  }
+  .brand { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  .brand-title { font-size: 17px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin: 0 0 18px; }
+  .search { position: relative; margin-bottom: 16px; }
+  .search input {
+    width: 100%; font: inherit; font-size: 13px; color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 7px 10px 7px 28px; outline: none;
+  }
+  .search input:focus { border-color: var(--accent); }
+  .search svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; stroke: var(--muted); }
+  .hint { font-size: 11.5px; color: var(--muted); margin: -8px 0 12px; min-height: 16px; }
+
+  nav ol { list-style: none; margin: 0; padding: 0; }
+  nav .group { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 7px; }
+  nav a {
+    display: block; padding: 5px 9px; margin: 1px 0; border-radius: 6px;
+    font-size: 13.5px; color: var(--ink);
+    border-left: 2px solid transparent;
+  }
+  nav a:hover { background: var(--accent-soft); text-decoration: none; }
+  nav a.active { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+  nav a .n { display: inline-block; width: 22px; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  nav a.active .n { color: var(--accent); }
+  nav a.hide { display: none; }
+
+  .side-actions { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+  .btn {
+    display: inline-block; text-align: center; font-size: 12.5px;
+    padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px;
+    color: var(--ink); background: var(--bg); cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+  /* 正文 */
+  main { padding: 44px 46px 90px; max-width: 900px; margin: 0 auto; }
+  .doc-head { padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+  .doc-head .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 12px; font-weight: 600; letter-spacing: -0.02em; }
+  .lede { color: var(--muted); margin: 0; font-size: 15px; max-width: 60ch; }
+
+  section { padding-top: 34px; scroll-margin-top: 16px; }
+  h2 {
+    font-size: 21px; font-weight: 600; margin: 0 0 14px; letter-spacing: -0.01em;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  h2 .idx { color: var(--muted); font-family: var(--mono); font-size: 14px; margin-right: 8px; }
+  h3 {
+    font-size: 16.5px; font-weight: 600; margin: 28px 0 10px;
+    scroll-margin-top: 16px; display: flex; align-items: baseline; gap: 8px;
+  }
+  h3 .no {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    border: 1px solid var(--accent); border-radius: 4px; padding: 1px 5px; flex: none;
+  }
+  h4 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 7px; font-weight: 600; }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 3px 0; }
+
+  code {
+    font-family: var(--mono); font-size: 12.5px;
+    background: var(--code-bg); border-radius: 4px; padding: 1px 5px;
+  }
+  pre {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
+    background: var(--code-bg); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 7px; padding: 11px 14px; margin: 0 0 14px;
+    overflow-x: auto; white-space: pre;
+  }
+  pre code { background: none; padding: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; background: transparent; }
+  tbody tr:hover { background: var(--accent-soft); }
+  td code { white-space: nowrap; }
+
+  .note {
+    border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 7px;
+    padding: 10px 13px; margin: 0 0 14px; font-size: 13.5px;
+  }
+  .note b { font-weight: 600; }
+  .kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+  .tool-card {
+    border: 1px solid var(--line); border-radius: 9px; background: var(--card);
+    padding: 4px 18px 14px; margin: 0 0 8px;
+  }
+  .tool-card h3 { margin-top: 16px; }
+
+  footer.doc-foot {
+    margin-top: 46px; padding-top: 20px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12.5px;
+  }
+  footer.doc-foot p { margin: 0 0 6px; }
+
+  /* 窄屏 */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside {
+      position: static; height: auto; border-right: none;
+      border-bottom: 1px solid var(--line); padding: 20px;
+    }
+    nav ol { display: flex; flex-wrap: wrap; gap: 4px; }
+    nav a { border-left: none; border: 1px solid var(--line); font-size: 12.5px; padding: 4px 8px; }
+    nav a .n { width: auto; margin-right: 5px; }
+    nav .group { width: 100%; margin: 10px 0 2px; }
+    main { padding: 26px 20px 60px; }
+    h1 { font-size: 24px; }
+  }
+
+  /* 打印成 PDF */
+  @page { size: A4; margin: 16mm 15mm; }
+  @media print {
+    :root {
+      --bg: #ffffff; --card: #ffffff; --ink: #111111;
+      --muted: #555555; --line: #cccccc; --accent: #b83a2b;
+      --accent-soft: #f7f2f1; --code-bg: #f4f4f2;
+    }
+    body { font-size: 10.5pt; line-height: 1.62; background: #fff; }
+    aside, .side-actions, .no-print { display: none !important; }
+    .layout { display: block; }
+    main { padding: 0; max-width: none; }
+    article, section, .tool-card { break-inside: auto; }
+    .tool-card { border: none; padding: 0; }
+    h1 { font-size: 21pt; }
+    h2 { font-size: 14pt; break-after: avoid; margin-top: 20pt; }
+    section { padding-top: 10pt; }
+    h3 { font-size: 11.5pt; break-after: avoid; }
+    h4 { break-after: avoid; }
+    table { break-inside: auto; }
+    tr, thead { break-inside: avoid; }
+    pre, .note { break-inside: avoid; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    a { color: #111; text-decoration: none; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #666; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="no-print">
+    <p class="brand">security-plugins</p>
+    <p class="brand-title">使用说明书</p>
+    <p class="brand-sub">八个零依赖本地安全小工具</p>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="q" type="search" placeholder="搜索：密钥、EXIF、退出码…" autocomplete="off">
+    </div>
+    <p class="hint" id="hint">输入关键词筛选目录</p>
+
+    <nav>
+      <ol id="toc">
+        <li><a href="#prep" data-k="准备 环境 node 版本 依赖 安装 clone 自检"><span class="n">一</span>准备</a></li>
+        <li><a href="#table" data-k="速查表 命令 联网 退出码 总览"><span class="n">二</span>速查表</a></li>
+
+        <li class="group">逐个说明</li>
+        <li><a href="#t01" data-k="01 安全头 CSP HSTS cookie 评分 响应头 体检"><span class="n">01</span>安全头体检器</a></li>
+        <li><a href="#t02" data-k="02 图片 EXIF GPS 元数据 清洗 隐私"><span class="n">02</span>图片元数据清洗</a></li>
+        <li><a href="#t03" data-k="03 密钥 敏感信息 扫描 git 历史 token 身份证 手机号"><span class="n">03</span>敏感信息扫描</a></li>
+        <li><a href="#t04" data-k="04 依赖 漏洞 OSV lock npm yarn pip CVE"><span class="n">04</span>依赖漏洞看板</a></li>
+        <li><a href="#t05" data-k="05 钓鱼 仿冒 域名 同形字 punycode RDAP 品牌"><span class="n">05</span>钓鱼域名检测</a></li>
+        <li><a href="#t06" data-k="06 密码 泄露 HIBP 哈希 强度"><span class="n">06</span>密码泄露自查</a></li>
+        <li><a href="#t07" data-k="07 密码库 保险箱 加密 scrypt AES 主密码"><span class="n">07</span>本地密码库</a></li>
+        <li><a href="#t08" data-k="08 局域网 ARP 邻居 MAC 厂商 端口 设备"><span class="n">08</span>局域网盘点</a></li>
+
+        <li class="group">更多</li>
+        <li><a href="#combos" data-k="组合 用法 pre-commit 卡口 上线 CI 报告"><span class="n">四</span>三个组合用法</a></li>
+        <li><a href="#trouble" data-k="排错 报错 故障 常见问题 reset 超时"><span class="n">五</span>排错速查</a></li>
+        <li><a href="#limits" data-k="边界 局限 不做 免责 安全"><span class="n">六</span>边界说明</a></li>
+        <li><a href="#docs" data-k="文档 索引 README help 工作台"><span class="n">七</span>文档索引</a></li>
+      </ol>
+    </nav>
+
+    <div class="side-actions">
+      <a class="btn" href="index.html">← 返回工作台</a>
+      <a class="btn" href="MANUAL.pdf">下载 PDF（8 页）</a>
+      <a class="btn" href="MANUAL.md">Markdown 原稿</a>
+      <button class="btn" id="printBtn" type="button">打印 / 存为 PDF</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="doc-head">
+      <p class="eyebrow">安全插件 · security-plugins</p>
+      <h1>使用说明书</h1>
+      <p class="lede">八个零依赖的本地安全小工具，合起来一页说清。不需要读源码，照着抄命令就能用。</p>
+    </div>
+
+    <section id="prep">
+      <h2><span class="idx">一</span>准备</h2>
+
+      <h4>需要什么</h4>
+      <table>
+        <thead><tr><th>项目</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>Node.js</td><td>18 或以上（只有 02 图片工具不需要）</td></tr>
+          <tr><td>npm install</td><td><b>不需要</b>，全部只用 Node 内置模块</td></tr>
+          <tr><td>网络</td><td>04 依赖漏洞、05 域名年龄、06 密码泄露三项要联网；其余完全离线</td></tr>
+          <tr><td>系统</td><td>Windows / macOS / Linux 都行；08 依赖系统 ARP 命令，三个平台都已适配</td></tr>
+        </tbody>
+      </table>
+
+      <h4>拿到代码</h4>
+      <pre><code>git clone https://github.com/Necik901/security-plugins.git
+cd security-plugins</code></pre>
+      <p>没有 git 就到仓库页面点 <b>Code → Download ZIP</b> 解压。工作目录一定是<b>仓库根目录</b>，后面的命令都从这里开始。</p>
+
+      <h4>三条命令自检环境</h4>
+      <pre><code>node 01-security-headers/headers.js example.com   # 要能出分数
+node 03-secret-scan/scan.js .                     # 要能扫出文件数
+node 08-lan-inventory/lan.js --no-scan            # 要能列出本机邻居</code></pre>
+      <p>三条都正常，其余工具一定能跑。</p>
+    </section>
+
+    <section id="table">
+      <h2><span class="idx">二</span>速查表</h2>
+      <table>
+        <thead><tr><th>#</th><th>工具</th><th>最短命令</th><th>联网</th><th>退出码 1 代表</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>网站安全头体检器</td><td><code>node 01-security-headers/headers.js example.com</code></td><td>是</td><td>低于 <code>--min</code> 阈值</td></tr>
+          <tr><td>02</td><td>图片元数据清洗器</td><td>双击 <code>02-image-metadata/index.html</code></td><td>否</td><td>—（无命令行）</td></tr>
+          <tr><td>03</td><td>敏感信息扫描器</td><td><code>node 03-secret-scan/scan.js .</code></td><td>否</td><td>有严重/高危命中</td></tr>
+          <tr><td>04</td><td>依赖漏洞看板</td><td><code>node 04-dependency-audit/osv.js .</code></td><td>是</td><td>有严重/高危漏洞</td></tr>
+          <tr><td>05</td><td>钓鱼域名检测</td><td><code>node 05-phishing-check/phishing.js a.top</code></td><td>是（可关）</td><td>有 ≥60 分的高危</td></tr>
+          <tr><td>06</td><td>密码泄露自查</td><td><code>node 06-password-pwned/pwned.js</code></td><td>是</td><td>—（0 成功 / 2 无输入 / 3 查询失败）</td></tr>
+          <tr><td>07</td><td>本地密码库</td><td><code>node 07-local-vault/vault.js init</code></td><td>否</td><td>主密码错或解密失败</td></tr>
+          <tr><td>08</td><td>局域网设备盘点</td><td><code>node 08-lan-inventory/lan.js --no-scan</code></td><td>否</td><td>—（恒为 0）</td></tr>
+        </tbody>
+      </table>
+      <div class="note">通用：所有 CLI 都支持 <code class="kbd">--json</code>，可直接接流水线；<code class="kbd">-h</code> / <code class="kbd">--help</code> 看参数与退出码。</div>
+    </section>
+
+    <section id="tools">
+      <h2><span class="idx">三</span>逐个说明</h2>
+
+      <div class="tool-card">
+        <h3 id="t01"><span class="no">01</span>网站安全头体检器</h3>
+        <h4>能干什么</h4>
+        <p>给一个域名，抓真实响应头，按十项加权打分（满分 100），每项给出状态、原因和可以直接粘进 Nginx 配置的修复值。</p>
+        <table>
+          <thead><tr><th>检查项</th><th>满分</th></tr></thead>
+          <tbody>
+            <tr><td>内容安全策略 CSP</td><td>20</td></tr>
+            <tr><td>HTTPS 传输</td><td>15</td></tr>
+            <tr><td>HSTS 强制 HTTPS</td><td>12</td></tr>
+            <tr><td>点击劫持防护</td><td>10</td></tr>
+            <tr><td>Cookie 安全属性</td><td>10</td></tr>
+            <tr><td>MIME 嗅探防护</td><td>8</td></tr>
+            <tr><td>CORS 开放度</td><td>8</td></tr>
+            <tr><td>Referrer 策略</td><td>6</td></tr>
+            <tr><td>服务器信息泄露</td><td>6</td></tr>
+            <tr><td>浏览器特性权限</td><td>5</td></tr>
+          </tbody>
+        </table>
+        <h4>命令</h4>
+        <pre><code>node 01-security-headers/headers.js example.com
+node 01-security-headers/headers.js https://github.com --min 80
+node 01-security-headers/headers.js example.com --json</code></pre>
+        <h4>参数</h4>
+        <table>
+          <thead><tr><th>参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--json</code></td><td>输出结构化结果，含 <code>score</code>、<code>grade</code>、每项 <code>checks</code></td></tr>
+            <tr><td><code>--min &lt;分数&gt;</code></td><td>低于该分数则退出码 1，用于 CI 卡口（默认不卡）</td></tr>
+          </tbody>
+        </table>
+        <h4>输出怎么读</h4>
+        <p>先看总分和评级——A ≥90、B ≥75、C ≥60、D ≥40、低于 40 为 E。然后只看<b>未通过</b>那几项，<b>修复</b>一行就是该加的响应头。<b>待改进</b>表示配了但偏宽松。</p>
+        <div class="note"><b>注意：</b>它只看响应头，不代表站点没漏洞；<code class="kbd">--min</code> 建议先跑几次看现有水平再定，直接设 80 会让老站点长期红。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t02"><span class="no">02</span>图片元数据清洗器</h3>
+        <h4>能干什么</h4>
+        <p>把手机照片里的 GPS 坐标、设备型号、拍摄时间、软件信息全部抹掉，重新编码后下载。全程在浏览器内存里处理，文件不上传、不联网。</p>
+        <h4>怎么用</h4>
+        <ol>
+          <li>双击 <code>02-image-metadata/index.html</code>（或工作台里点「打开」）</li>
+          <li>拖入图片或点击选择，支持 JPG / PNG / WebP</li>
+          <li>看下方标签区列出了找到的元数据，红色标签是 GPS 定位</li>
+          <li>JPEG 可调质量（70–100，默认 92），PNG 无需调</li>
+          <li>点「清洗并下载」，得到 <code>原名-clean.扩展名</code>（jpg / png / webp 跟随原图）</li>
+        </ol>
+        <div class="note"><b>注意：</b>这是<b>重编码</b>，不是无损删元数据——像素会经过一次 JPEG/PNG 编码，多次反复处理会有累积损失。发社交平台前处理一次即可。HEIC 等格式浏览器解不了，先转成 JPG。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t03"><span class="no">03</span>敏感信息扫描器</h3>
+        <h4>能干什么</h4>
+        <p>扫目录和 git 提交历史，找硬编码的云密钥、私钥、token、<code>.env</code> 泄漏、身份证号、手机号。命中值一律脱敏成 <code>AKIA******PLE</code>，报告可以直接贴进 issue。</p>
+        <h4>命令</h4>
+        <pre><code>node 03-secret-scan/scan.js .              # 只扫当前文件
+node 03-secret-scan/scan.js . --git        # 追加扫完整提交历史
+node 03-secret-scan/scan.js ./api --json &gt; findings.json
+node 03-secret-scan/scan.js . --quiet      # 只看退出码</code></pre>
+        <h4>参数</h4>
+        <table>
+          <thead><tr><th>参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--git</code></td><td>扫全部提交历史（目录须是 git 仓库），这是<b>最该用</b>的参数</td></tr>
+            <tr><td><code>--json</code></td><td>结构化输出，含文件、行号、规则、脱敏值</td></tr>
+            <tr><td><code>--quiet</code></td><td>不打印报告，仅用退出码判断</td></tr>
+            <tr><td><code>--help</code></td><td>参数与退出码</td></tr>
+          </tbody>
+        </table>
+        <h4>输出怎么读</h4>
+        <p>按 <b>严重</b> / <b>高危</b> / <b>中危</b> 分组，每条给 <code>文件:行号</code> 和规则名。命中私钥和云厂商长期密钥优先级最高——<b>先轮换，再清代码</b>，因为仓库一旦 push 过，撤销提交也删不掉克隆。</p>
+        <div class="note"><b>注意：</b>会有误报（测试用的假 key、文档里的示例串）。判断顺序是：确认是否真实 → 真实则立刻轮换 → 再决定是否改写历史。<code class="kbd">--git</code> 在超大仓库上很慢，属正常。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t04"><span class="no">04</span>依赖漏洞看板</h3>
+        <h4>能干什么</h4>
+        <p>读 lock 文件，向 OSV.dev 免费接口批量查询，按严重性列出漏洞、受影响范围和<b>最小修复版本</b>（能少升就少升）。</p>
+        <h4>命令</h4>
+        <pre><code>node 04-dependency-audit/osv.js                # 自动找当前目录的清单
+node 04-dependency-audit/osv.js ./app
+node 04-dependency-audit/osv.js package-lock.json
+node 04-dependency-audit/osv.js . --min-severity high</code></pre>
+        <h4>参数</h4>
+        <table>
+          <thead><tr><th>参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--min-severity &lt;级别&gt;</code></td><td>只显示该级别及以上：<code>critical</code> / <code>high</code> / <code>moderate</code> / <code>low</code></td></tr>
+            <tr><td><code>--json</code></td><td>结构化输出，含 CVE/GHSA 编号与修复版本</td></tr>
+          </tbody>
+        </table>
+        <p><b>支持的清单：</b><code>package-lock.json</code>、<code>npm-shrinkwrap.json</code>、<code>yarn.lock</code>、<code>requirements*.txt</code>（Python 只认 <code>==</code> 固定版本，<code>&gt;=</code> 无法确定实际版本会跳过）。</p>
+        <h4>输出怎么读</h4>
+        <p>先处理 critical，再看修复版本那一列。<code>修复</code> 显示 <code>1.2.0 → 1.2.6</code> 就只升到 1.2.6，不必跳大版本。同一包多条漏洞时以最高的那条修复版本为准。</p>
+        <div class="note"><b>注意：</b>这是<b>已披露漏洞</b>的查询，不是全量安全审计；查不到不代表包干净。接口偶尔限速，失败会提示重试，不是你的配置问题。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t05"><span class="no">05</span>钓鱼域名检测</h3>
+        <h4>能干什么</h4>
+        <p>给一串域名，综合四项打分 0–100：同形字还原（<code>rn</code> 冒充 <code>m</code>、<code>0</code> 冒充 <code>o</code>）、与知名品牌相似度、可疑顶级域（<code>.xyz</code> <code>.top</code> 这类高滥用域）、域名注册年龄（RDAP，越新越可疑）。</p>
+        <h4>命令</h4>
+        <pre><code>node 05-phishing-check/phishing.js github-login.xyz
+node 05-phishing-check/phishing.js https://g00gle.com/login
+node 05-phishing-check/phishing.js a.top b.xyz --no-rdap
+echo "a.top b.com" | node 05-phishing-check/phishing.js</code></pre>
+        <h4>参数</h4>
+        <table>
+          <thead><tr><th>参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--no-rdap</code></td><td>跳过域名年龄查询，纯离线可用（批量扫时更快）</td></tr>
+            <tr><td><code>--json</code></td><td>结构化输出，含逐项扣分理由</td></tr>
+          </tbody>
+        </table>
+        <h4>输出怎么读</h4>
+        <p>≥60 高危（退出码 1）、30–59 可疑、&lt;30 低风险。分数不是重点，<b>理由</b>才是——每条都写了为什么可疑，比如「抹掉形近字后含 google」。</p>
+        <div class="note"><b>注意：</b>这是启发式打分，官方域名也可能因为短、因为顶级域少见而拿到低分；新注册的合法域名也会被扣分。它帮你排优先级，不替代判断。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t06"><span class="no">06</span>密码泄露自查</h3>
+        <h4>能干什么</h4>
+        <p>查密码是否出现在公开泄露库（HIBP）。本地算 SHA-1，<b>只把哈希的前 5 位</b>发出去，服务端返回一批同前缀哈希，本地比对。明文和完整哈希都不出本机。同时给出强度评估。</p>
+        <h4>命令</h4>
+        <pre><code>node 06-password-pwned/pwned.js                    # 交互输入，不回显
+echo "MyPass123" | node 06-password-pwned/pwned.js
+node 06-password-pwned/pwned.js --stdin</code></pre>
+        <h4>参数</h4>
+        <table>
+          <thead><tr><th>参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--stdin</code></td><td>从标准输入读第一行（管道用）</td></tr>
+          </tbody>
+        </table>
+        <h4>输出怎么读</h4>
+        <p>给出「出现次数」。0 次表示未收录（<b>不等于绝对安全</b>，只看已公开的泄露），几千次以上说明这个密码就在常用字典里，必须换。</p>
+        <div class="note"><b>注意：</b>交互模式输入不回显也不进历史，但<b>用 <code class="kbd">echo "密码"</code> 会留在 shell 历史里</b>，正式环境建议用交互模式或 <code class="kbd">read -s</code>。退出码 3 是网络失败，强度评估仍会打印。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t07"><span class="no">07</span>本地密码库</h3>
+        <h4>能干什么</h4>
+        <p>单文件加密密码库。scrypt 派生主密钥，AES-256-GCM 加密每条记录（带认证，改一个字节就打不开）。适合存少量账号，跟着文件走。</p>
+        <h4>命令</h4>
+        <pre><code>node 07-local-vault/vault.js init                      # 建库，设主密码
+node 07-local-vault/vault.js add github                # 交互填账号/密码/备注
+node 07-local-vault/vault.js add github --user alex --secret 'xxx' --note '工作'
+node 07-local-vault/vault.js get github                # 查看一条
+node 07-local-vault/vault.js list                      # 只列名称
+node 07-local-vault/vault.js rm github
+node 07-local-vault/vault.js passwd                    # 改主密码</code></pre>
+        <h4>参数 / 环境变量</h4>
+        <table>
+          <thead><tr><th>项目</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--file &lt;路径&gt;</code></td><td>指定库文件，默认 <code>./vault.json</code></td></tr>
+            <tr><td><code>--user</code> <code>--secret</code> <code>--note</code></td><td>非交互写入时提供字段</td></tr>
+            <tr><td><code>SAFE_VAULT</code></td><td>等价于 <code>--file</code></td></tr>
+            <tr><td><code>SAFE_VAULT_PASSWORD</code></td><td>非交互提供主密码（脚本用；会进环境变量，注意别泄漏）</td></tr>
+          </tbody>
+        </table>
+        <p><b>换机器怎么带走：</b>只拷 <code>vault.json</code> 一个文件，主密码不要跟文件放一起。</p>
+        <div class="note"><b>注意：</b>主密码<b>丢了就打不开</b>，没有找回机制——这不只是限制，也是它唯一的保护。别把 <code class="kbd">vault.json</code> 提交进 git（仓库 <code class="kbd">.gitignore</code> 已排除）。自己写加密用于生产要谨慎，重要账号建议用成熟密码管理器；这个工具胜在简单、单文件、可审计。</div>
+      </div>
+
+      <div class="tool-card">
+        <h3 id="t08"><span class="no">08</span>局域网设备盘点</h3>
+        <h4>能干什么</h4>
+        <p>读本机已有的 ARP/邻居表，列出同网段见过的设备，按 MAC 前缀识别厂商，可选探测常见端口，回答「谁在我网里」。</p>
+        <h4>命令</h4>
+        <pre><code>node 08-lan-inventory/lan.js                   # 邻居表 + 默认端口探测
+node 08-lan-inventory/lan.js --no-scan         # 只看设备，最快
+node 08-lan-inventory/lan.js --ports 22,80,443 --timeout 300
+node 08-lan-inventory/lan.js --json</code></pre>
+        <h4>参数</h4>
+        <table>
+          <thead><tr><th>参数</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><code>--no-scan</code></td><td>不探端口，只读邻居表</td></tr>
+            <tr><td><code>--ports 22,80,443</code></td><td>自定义探测端口，逗号分隔</td></tr>
+            <tr><td><code>--timeout 400</code></td><td>单端口连接超时毫秒（默认 400）</td></tr>
+            <tr><td><code>--json</code></td><td>结构化输出</td></tr>
+          </tbody>
+        </table>
+        <h4>输出怎么读</h4>
+        <p>每行一台设备，含 IP、MAC、厂商、开放端口。厂商是 <code>未知</code> 通常是随机化 MAC（手机默认隐私 MAC），正常。不认识的设备先看厂商，再看开放端口——开了 22/3389 的要留意。</p>
+        <div class="note"><b>注意：</b><b>只读本机缓存</b>，不扫网段、不碰公网。所以从未与本机通信过的设备看不到；想看全，先 <code class="kbd">ping</code> 一遍网段再跑。组播/广播地址（<code class="kbd">ff:ff:ff:ff:ff:ff</code>、<code class="kbd">01:00:5e:*</code> 等）已自动过滤。它不校验参数、退出码恒为 0，参数写错只会得到一份空或原样的表——跑完先看设备数是不是 0。</div>
+      </div>
+    </section>
+
+    <section id="combos">
+      <h2><span class="idx">四</span>三个组合用法</h2>
+
+      <h4>1. 提交前卡口（.git/hooks/pre-commit）</h4>
+      <pre><code>#!/bin/sh
+node 03-secret-scan/scan.js . --quiet || { echo "有敏感信息，禁止提交"; exit 1; }</code></pre>
+
+      <h4>2. 上线前三件套</h4>
+      <pre><code>node 01-security-headers/headers.js 你的域名 --min 75   # 响应头达不达标
+node 03-secret-scan/scan.js . --git                     # 历史里有没有漏 key
+node 04-dependency-audit/osv.js . --min-severity high   # 依赖有没有高危</code></pre>
+      <p>三条全 0 退出才算干净，任何一条 1 都别发。</p>
+
+      <h4>3. 出报告给别人</h4>
+      <pre><code>node 03-secret-scan/scan.js . --git --json &gt; secret.json
+node 04-dependency-audit/osv.js . --json &gt; deps.json</code></pre>
+      <p>JSON 里的命中值已脱敏，可以直接附在 issue 或工单里。</p>
+    </section>
+
+    <section id="trouble">
+      <h2><span class="idx">五</span>排错速查</h2>
+      <table>
+        <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+        <tbody>
+          <tr><td><code>Cannot find module</code></td><td>不在仓库根目录</td><td><code>cd</code> 到仓库根，或写全路径</td></tr>
+          <tr><td>01 连接失败 / 超时</td><td>站点拦了脚本 UA，或本机代理没放行</td><td>换个站点试；公司网可能需要代理</td></tr>
+          <tr><td>01 分数与在线检测站不一致</td><td>项目权重不同，且重定向后检测的是最终地址</td><td>看 <b>最终地址</b> 那行，别只看分数</td></tr>
+          <tr><td>03 文件数是 0</td><td>目录不存在、全被跳过（<code>node_modules</code>/<code>.git</code>）、或没权限</td><td><code>ls</code> 确认路径；Windows 下用管理员终端</td></tr>
+          <tr><td>03 <code>--git</code> 报 not a git repository</td><td>目录不是仓库根</td><td>传仓库根路径，或去掉 <code>--git</code></td></tr>
+          <tr><td>04 提示找不到清单</td><td>目录里没有 lock 文件</td><td>先 <code>npm install</code> 生成 lock，或直接传文件路径</td></tr>
+          <tr><td>04 网络失败</td><td>OSV 接口限速或断网</td><td>等一分钟重试；量大时加 <code>--min-severity high</code> 减小请求</td></tr>
+          <tr><td>05 全部低风险但明显可疑</td><td>品牌不在内置表里</td><td>看「理由」行手动判断；<code>--no-rdap</code> 会少一项扣分依据</td></tr>
+          <tr><td>06 退出码 3</td><td>连不上 HIBP</td><td>检查网络/代理，离线时只能看强度评估</td></tr>
+          <tr><td>07 解密失败或主密码错误</td><td>密码错，或文件被改过</td><td>密码错没有后路；确认文件没被编辑器动过</td></tr>
+          <tr><td>08 一台设备都没有</td><td>邻居表为空（刚开机没通信过）</td><td><code>ping</code> 一下网关，再跑一次</td></tr>
+          <tr><td>08 厂商显示未知</td><td>随机化 MAC 或不在 OUI 表</td><td>正常现象，靠端口和主机名判断</td></tr>
+          <tr><td><code>git push</code> 报 Connection reset</td><td>本机没走代理</td><td><code>git -c http.proxy="$https_proxy" -c https.proxy="$https_proxy" push</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="limits">
+      <h2><span class="idx">六</span>边界（哪些事它不做）</h2>
+      <ul>
+        <li><b>01</b> 只看响应头配置，不做渗透测试、不扫端口、不查 TLS 细节</li>
+        <li><b>02</b> 只清元数据，不做人脸打码、不做内容识别；重编码有像素损失</li>
+        <li><b>03</b> 靠正则与规则匹配，会误报也会漏报；不解析二进制文件</li>
+        <li><b>04</b> 只查已披露漏洞库，不是全量审计</li>
+        <li><b>05</b> 是启发式评分，不替代沙箱或人工判断</li>
+        <li><b>06</b> 只覆盖已公开泄露，未收录不等于安全</li>
+        <li><b>07</b> 自写加密，适合个人少量账号；关键资产请用成熟密码管理器</li>
+        <li><b>08</b> 只读本机邻居缓存，不主动扫网段（这是有意为之）</li>
+      </ul>
+      <div class="note">这些工具的价值在于：<b>跑得快、看得懂、能挂进流程</b>。别当它们是企业级扫描器用。仅供对自己的资产、自己的代码做自查——未经许可扫描他人系统是违法的。</div>
+    </section>
+
+    <section id="docs">
+      <h2><span class="idx">七</span>文档索引</h2>
+      <table>
+        <thead><tr><th>想找什么</th><th>去哪</th></tr></thead>
+        <tbody>
+          <tr><td>单个工具详细说明</td><td><code>01-security-headers/README.md</code> 等八份</td></tr>
+          <tr><td>终端里查参数</td><td><code>node 某工具.js --help</code></td></tr>
+          <tr><td>图形入口</td><td><code>index.html</code>（工作台）</td></tr>
+          <tr><td>总说明书（本页）</td><td><code>manual.html</code> / <code>MANUAL.md</code> / <code>MANUAL.pdf</code></td></tr>
+          <tr><td>项目总览</td><td><code>README.md</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="doc-foot">
+      <p>八个工具共 0 个 npm 依赖，Node 18+ 直接跑。MIT 许可。</p>
+      <p>仓库：<a href="https://github.com/Necik901/security-plugins">github.com/Necik901/security-plugins</a></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var toc = document.getElementById('toc');
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section, h3[id]'));
+  var q = document.getElementById('q');
+  var hint = document.getElementById('hint');
+
+  // 滚动高亮当前章节
+  var current = null;
+  function onScroll() {
+    var top = window.scrollY + 90;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i += 1) {
+      var el = sections[i];
+      if (el.offsetTop <= top) active = el;
+    }
+    if (!active) return;
+    if (current === active) return;
+    current = active;
+    var id = active.id;
+    links.forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // 搜索：按关键词过滤目录，给出命中数与第一处跳转
+  function filter() {
+    var kw = q.value.trim().toLowerCase();
+    var terms = kw.split(/\s+/).filter(Boolean);
+    var hits = 0;
+    var first = null;
+    delete hint.dataset.first;
+    links.forEach(function (a) {
+      var text = (a.textContent + ' ' + (a.dataset.k || '')).toLowerCase();
+      var ok = !terms.length || terms.every(function (t) { return text.indexOf(t) >= 0; });
+      a.classList.toggle('hide', !ok);
+      if (ok && terms.length) { hits += 1; if (!first) first = a; }
+    });
+    if (!terms.length) { hint.textContent = '输入关键词筛选目录'; return; }
+    hint.textContent = hits ? '命中 ' + hits + ' 项 · 回车跳第一处' : '没找到，试试「退出码」「密钥」「EXIF」';
+    first && (hint.dataset.first = first.getAttribute('href'));
+  }
+  q.addEventListener('input', filter);
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && hint.dataset.first) {
+      location.hash = hint.dataset.first;
+      document.querySelector(hint.dataset.first).scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
