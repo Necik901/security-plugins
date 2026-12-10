@@ -81,6 +81,12 @@
     color: var(--muted); text-decoration: none;
   }
   .doc:hover { color: var(--accent); }
+  .manual { margin: 16px 0 0; font-size: 13.5px; }
+  .manual a {
+    color: var(--accent); text-decoration: none;
+    border-bottom: 1px solid currentColor; padding-bottom: 1px;
+  }
+  .manual a:hover { opacity: .8; }
   footer { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
   footer p { margin: 0 0 8px; }
   footer a { color: var(--accent); }
@@ -98,6 +104,7 @@
       <span>Node 18+</span>
       <span>MIT</span>
     </div>
+    <p class="manual"><a href="MANUAL.md" target="_blank">完整使用说明书 →</a></p>
   </header>
 
   <div class="grid">
@@ -167,7 +174,7 @@
   </div>
 
   <footer>
-    <p>命令行工具都要 Node 18 及以上，在仓库根目录执行。每个工具的完整使用说明（准备、步骤、参数、排错）在它目录下的 <code>README.md</code>，或者在终端里加 <code>--help</code> 直接问。</p>
+    <p>命令行工具都要 Node 18 及以上，在仓库根目录执行。先看 <a href="MANUAL.md" target="_blank">MANUAL.md</a>（总说明书：命令、参数、输出含义、排错）；每个工具的细节在它目录下的 <code>README.md</code>，或者在终端里加 <code>--help</code> 直接问。</p>
     <p>加 <code>--json</code> 可以接入流水线；发现高危项时退出码为 1。</p>
     <p>这些工具做的是"看出问题"，不负责"修好问题"。分数和命中都只是线索，结论要自己下。</p>
     <p>仅供对自己的资产、自己的代码做自查。未经许可扫描他人系统是违法的。</p>
